@@ -80,7 +80,7 @@ function render() {
     label.textContent = active ? config.names[serving.player] : '';
     button.setAttribute('aria-pressed', active);
     button.setAttribute('aria-label', active
-      ? config.names[serving.player] + ' serving. Serve ' + serving.number + ' of ' + config.block + '.'
+      ? config.names[serving.player] + ' serving. Serve ' + serving.number + ' of ' + config.block + '. Switch to teammate.'
       : 'Set serve position: ' + (player % 2 ? 'right' : 'left') +
         (player === 1 || player === 2 ? ' top' : ' bottom'));
   }
@@ -120,14 +120,16 @@ function changeScore(team, amount) {
 
 function chooseServer(spot) {
   const serving = serve();
-  if (serving?.spot === spot) return;
   const team = spot % 2;
-  // Moving a server on their own half keeps their remaining points.
-  const sameTeam = serving && serving.player % 2 === team;
-  const number = sameTeam ? serving.number : 1;
-  const offset = sameTeam
-    ? state.current.offset
-    : state.config.order.indexOf(spot) * state.config.block - total();
+  let player = team;
+  let number = 1;
+
+  if (serving?.player % 2 === team) {
+    player = serving.spot === spot ? serving.player ^ 2 : serving.player;
+    number = serving.number;
+  }
+
+  const offset = state.config.order.indexOf(player) * state.config.block + number - 1 - total();
   const standardSpot = number % 2 ? team : team + 2;
   const flippedAt = spot === standardSpot ? null : total() - number + 1;
   update({ ...state.current, offset, flippedAt });
