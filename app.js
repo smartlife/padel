@@ -30,6 +30,8 @@ function load() {
 let state = load();
 const byId = id => document.getElementById(id);
 const setup = byId('setup');
+const totalDisplay = byId('total-display');
+let totalPulse;
 const matchForm = byId('match-form');
 const fields = matchForm.elements;
 const settingsToggle = byId('settings-toggle');
@@ -71,7 +73,12 @@ function render() {
   document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#08172d' : '#e8f2fc';
   byId('theme').textContent = state.theme === 'dark' ? '☀' : '☾';
   byId('theme').setAttribute('aria-label', state.theme === 'dark' ? 'Use light theme' : 'Use dark theme');
-  byId('total').textContent = total();
+  const points = total();
+  const limit = config.pointsLimit;
+  const limitReached = limit > 0 && points >= limit;
+  byId('total').textContent = points;
+  totalDisplay.classList.toggle('limit-reached', limitReached);
+  if (!limitReached) totalPulse?.cancel();
   for (const button of serveSpots) {
     const player = Number(button.dataset.player);
     const active = serving?.spot === player;
@@ -95,7 +102,8 @@ function render() {
     add.setAttribute('aria-label', names.join(' and ') + ', ' + score + ' points. Add one point.');
     document.querySelector('[data-subtract="' + team + '"]').disabled = score === 0;
   }
-  byId('announcement').textContent = current.scores.join(' to ') + '. ' +
+  const limitStatus = limitReached ? (points === limit ? 'Point limit reached. ' : 'Point limit exceeded. ') : '';
+  byId('announcement').textContent = current.scores.join(' to ') + '. ' + limitStatus +
     (serving ? config.names[serving.player] + ' serving. Serve ' + serving.number + ' of ' + config.block + '.' : '');
 }
 
@@ -115,6 +123,14 @@ function changeScore(team, amount) {
   if (scores[team] + amount < 0) return;
   scores[team] += amount;
   update({ ...state.current, scores });
+  const limit = state.config.pointsLimit;
+  if (amount > 0 && limit > 0 && total() > limit) {
+    totalPulse?.cancel();
+    totalPulse = totalDisplay.animate?.(
+      [{ backgroundColor: '#755013' }, { backgroundColor: '#392b13' }],
+      { duration: 360, easing: 'ease-out' }
+    );
+  }
   requestWakeLock();
 }
 
@@ -143,6 +159,7 @@ function openSetup() {
   const { names, block } = state.config;
   names.forEach((name, i) => { fields['p' + i].value = name; });
   fields.block.value = block === 4 ? '4' : '2';
+  fields.pointsLimit.value = state.config.pointsLimit ?? '';
   renderSettings();
   sizeSetup();
   setup.showModal();
@@ -173,6 +190,7 @@ function startMatch() {
   state.config = {
     names: namesFromForm(),
     block: fields.block.value === '4' ? 4 : 2,
+    pointsLimit: fields.pointsLimit.valueAsNumber || null,
     order: initial.config.order
   };
   state.current = { scores: [0, 0], offset: null };

@@ -21,7 +21,7 @@
   <div class="court-stage">
     <section class="court" aria-label="Court scoreboard">
       <div class="court-lines" aria-hidden="true"></div>
-      <div class="total"><span>TOTAL</span> <strong id="total">0</strong></div>
+      <div class="total" id="total-display"><span>TOTAL</span> <strong id="total">0</strong></div>
       <article class="team a">
         <button class="score" type="button" data-add="0"><strong id="score0">0</strong></button>
       </article>
@@ -66,6 +66,9 @@
             </div>
           </div>
         </fieldset>
+        <label class="limit-setting">Match point limit (optional)
+          <input name="pointsLimit" type="number" inputmode="numeric" min="1" max="999999" step="1" placeholder="No limit">
+        </label>
         <fieldset class="serve-settings">
           <legend>Points per server</legend>
           <div class="setup-grid">
