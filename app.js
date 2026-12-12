@@ -76,9 +76,11 @@ function render() {
   const points = total();
   const limit = config.pointsLimit;
   const limitReached = limit > 0 && points >= limit;
+  const limitExceeded = limitReached && points > limit;
   byId('total').textContent = points;
   totalDisplay.classList.toggle('limit-reached', limitReached);
-  if (!limitReached) totalPulse?.cancel();
+  totalDisplay.classList.toggle('limit-exceeded', limitExceeded);
+  if (!limitExceeded) totalPulse?.cancel();
   for (const button of serveSpots) {
     const player = Number(button.dataset.player);
     const active = serving?.spot === player;
@@ -127,8 +129,12 @@ function changeScore(team, amount) {
   if (amount > 0 && limit > 0 && total() > limit) {
     totalPulse?.cancel();
     totalPulse = totalDisplay.animate?.(
-      [{ backgroundColor: '#755013' }, { backgroundColor: '#392b13' }],
-      { duration: 360, easing: 'ease-out' }
+      [
+        { backgroundColor: '#4d1620' },
+        { backgroundColor: '#b62336', offset: .2 },
+        { backgroundColor: '#4d1620' }
+      ],
+      { delay: 200, duration: 520, easing: 'ease-out' }
     );
   }
   requestWakeLock();

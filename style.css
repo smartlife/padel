@@ -126,6 +126,7 @@ h1 em { color: var(--accent); font-style: normal; }
 .total span { font-size: clamp(.75rem, 1.5cqw, 1.5rem); font-weight: 800; letter-spacing: .09em; color: #c7e6ff; }
 .total strong { font-size: clamp(1rem, 2.2cqw, 2.4rem); font-variant-numeric: tabular-nums; }
 .total.limit-reached { background: #392b13; color: #ffe99a; }
+.total.limit-exceeded { background: #4d1620; border-color: #f16b78; color: #ffe4e8; }
 .total.limit-reached span { color: inherit; }
 .total.limit-reached strong { font-size: clamp(1.35rem, 3.15cqw, 3.2rem); }
 .team, .corrections { --control-height: clamp(44px, 6cqw, 84px); }
